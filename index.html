@@ -565,6 +565,61 @@
       }
     }
 
+    function buildShareUrl() {
+      var baseUrl = 'https://ekls9521436.github.io/loan/';
+      var params = new URLSearchParams();
+      params.set('m', mode);
+      params.set('p', document.getElementById('price').value || '0');
+      params.set('ltv', document.getElementById('ltv').value || '70');
+      params.set('y', document.getElementById('years').value);
+      params.set('g', document.getElementById('grace').value);
+      params.set('r', document.getElementById('rate').value || '2.50');
+      return baseUrl + '?' + params.toString();
+    }
+
+    function loadFromUrl() {
+      var params = new URLSearchParams(window.location.search);
+      if (params.has('p')) {
+        var pVal = params.get('p').replace(/[^0-9]/g, '');
+        if (pVal !== '') {
+          var pNum = Math.min(999999, parseInt(pVal, 10));
+          document.getElementById('price').value = String(pNum);
+        }
+      }
+      if (params.has('ltv')) {
+        var ltvVal = params.get('ltv').replace(/[^0-9.]/g, '');
+        if (ltvVal !== '' && !isNaN(parseFloat(ltvVal))) {
+          document.getElementById('ltv').value = String(Math.min(100, parseFloat(ltvVal)));
+        }
+      }
+      if (params.has('y')) {
+        var yEl = document.getElementById('years');
+        if ([].slice.call(yEl.options).some(function (o) { return o.value === params.get('y'); })) {
+          yEl.value = params.get('y');
+        }
+      }
+      if (params.has('g')) {
+        var gEl = document.getElementById('grace');
+        if ([].slice.call(gEl.options).some(function (o) { return o.value === params.get('g'); })) {
+          gEl.value = params.get('g');
+        }
+      }
+      if (params.has('r')) {
+        var rVal = params.get('r').replace(/[^0-9.]/g, '');
+        if (rVal !== '' && !isNaN(parseFloat(rVal))) {
+          document.getElementById('rate').value = String(Math.min(30, parseFloat(rVal)));
+        }
+      }
+      if (params.has('m')) {
+        var mVal = params.get('m');
+        if (mVal === 'pi' || mVal === 'p') {
+          mode = mVal;
+          document.getElementById('tab-pi').className = mVal === 'pi' ? 'tab active' : 'tab';
+          document.getElementById('tab-p').className = mVal === 'p' ? 'tab active' : 'tab';
+        }
+      }
+    }
+
     function calc() {
       var price = parseFloat(document.getElementById('price').value) || 0;
       var ltv = parseFloat(document.getElementById('ltv').value) || 0;
@@ -636,6 +691,7 @@
 
       var modeName = mode === 'pi' ? '本息平均攤還' : '本金平均攤還';
       var graceLine = graceMonths > 0 ? ('\n• 寬限期：' + grace + ' 年（期間月付 $' + Math.round(graceMonthly).toLocaleString('zh-TW') + ' 元）') : '';
+      var shareUrl = buildShareUrl();
       latestSummary =
         '【房貸試算結果】\n' +
         '• 房屋總價：' + price.toLocaleString('zh-TW') + ' 萬元（貸 ' + ltv + '%）\n' +
@@ -645,7 +701,7 @@
         '• 利率 ' + rate + '%\n' +
         '• ' + modeName + graceLine + '\n\n' +
         '• 月付金：' + monthlyStr + '\n\n' +
-        '• 試算工具：https://ekls9521436.github.io/loan/';
+        '• 試算明細連結：' + shareUrl;
 
       showAll = false;
       renderTable();
@@ -671,7 +727,7 @@
       setTimeout(function () { t.classList.remove('show'); }, 2500);
     }
 
-    document.addEventListener('DOMContentLoaded', calc);
+    loadFromUrl();
     calc();
   </script>
 </body>
